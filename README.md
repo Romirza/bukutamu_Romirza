@@ -42,3 +42,40 @@ Bukti: [form](bukti/m9-form.png), [layar 360 px](bukti/m9-360px.png)
 - Hasil aktual: sesuai pada W9-01 dan W9-02.
 - Alasan teknis: atribut `required` dan `type="email"` memicu pemeriksaan bawaan browser.
   `name` menentukan kunci kiriman; `id` dipakai untuk menghubungkan label.
+
+## Minggu 10: Menjalankan PHP
+
+| ID | Input / tindakan | Harapan (prediksi) | Hasil aktual | Status |
+|---|---|---|---|---|
+| W10-01 | jumlah 1, status aktif | Jumlah pesan: 1; Form siap | Tampil "Jumlah pesan: 1" dan "Form siap." | L |
+| W10-02 | jumlah 3 | Jumlah pesan: 3; Form siap | Tampil "Jumlah pesan: 3" dan "Form siap." | L |
+| W10-03 | jumlah 3, status tutup | Jumlah pesan: 3; Form ditutup | Tampil "Jumlah pesan: 3" dan "Form ditutup." | L |
+
+Jejak W10-03: `$status` bernilai `"tutup"`, sehingga `$status === "aktif"` bernilai
+false dan cabang `else` dijalankan. Angka 3 berasal dari `$jumlah`.
+Setelah percobaan, nilai dikembalikan ke jumlah 1 dan status aktif.
+
+HTML respons (View Page Source) tidak lagi memuat kode `<?php`; yang diterima browser
+hanya hasil eksekusi, misalnya `<p>Jumlah pesan: 1</p>`.
+
+### Diagnosis titik koma
+- Tindakan: menghapus titik koma pada `$jumlah = 1;`.
+- Gejala: `Parse error: syntax error, unexpected variable "$status" ... on line 3`
+  (status HTTP 200 karena display_errors aktif di lingkungan uji).
+- Perbaikan: titik koma dipulihkan. Uji ulang kembali menampilkan hasil W10-01.
+
+### Pengiriman ke penerima sementara
+URL: http://localhost/buku-tamu/latihan.php dan http://localhost/buku-tamu/index.php.
+Form berisi Rani / rani@example.com / Halo kampus dikirim dengan metode POST ke
+`proses.php` (status 200). Tampil "Halaman penerima sudah terbuka"; nama Rani belum
+tampil karena `$_POST` belum dibaca. Tautan kembali membuka form.
+
+### Pemeriksaan lingkungan
+`cek-lingkungan.php`: Versi PHP 8.3.6; mbstring: tersedia.
+
+Bukti: [latihan](bukti/m10-latihan.png), [penerima](bukti/m10-penerima.png)
+
+### Catatan kerja minggu 10
+- Perubahan: menambah `latihan.php` dan `proses.php` sementara.
+- Hasil aktual: PHP dijalankan server, form mencapai halaman tujuan.
+- Alasan teknis: Apache meneruskan berkas `.php` ke PHP; browser hanya menerima HTML.
