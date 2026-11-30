@@ -79,3 +79,46 @@ Bukti: [latihan](bukti/m10-latihan.png), [penerima](bukti/m10-penerima.png)
 - Perubahan: menambah `latihan.php` dan `proses.php` sementara.
 - Hasil aktual: PHP dijalankan server, form mencapai halaman tujuan.
 - Alasan teknis: Apache meneruskan berkas `.php` ke PHP; browser hanya menerima HTML.
+
+## Minggu 11: Membaca POST dan menampilkan output
+
+Pemetaan kunci: `name="nama"` → `$_POST["nama"]`, `name="email"` → `$_POST["email"]`,
+`name="pesan"` → `$_POST["pesan"]`.
+
+### Versi belajar satu kolom (langkah 11.2–11.3)
+
+| ID | Input / tindakan | Harapan | Hasil aktual | Status |
+|---|---|---|---|---|
+| W11-01 | Nama `Rani`, lainnya valid | Nama: Rani | 200, tampil "Nama: Rani" | L |
+| W11-02 | Nama `" Rani "` | Spasi tepi hilang | Terkirim `nama=+Rani+`; `$nama` menjadi `"Rani"`; tampil "Nama: Rani" | L |
+| W11-03 | Buka `proses.php` dari address bar | GET ditolak, 405 | 405, "Gunakan form untuk mengirim data." | L |
+| W11-04 | `name` diubah menjadi `nama_lengkap` | Nama kosong | Terkirim `nama_lengkap=Rani`; tampil "Nama:" kosong | L |
+
+Setelah W11-04, `name="nama"` dipulihkan dan kiriman ulang kembali menampilkan "Nama: Rani".
+
+### Versi tiga kolom (langkah 11.4–11.6)
+
+| ID | Input / tindakan | Harapan | Hasil aktual | Status |
+|---|---|---|---|---|
+| W11-05 | Pesan `Halo kampus` | Tiga nilai sesuai | 200; Rani, rani@example.com, Halo kampus | L |
+| W11-06 | Pesan `<b>Halo</b>` | Tag tampil sebagai teks | Tampil literal `<b>Halo</b>`; tidak ada elemen `<b>` | L |
+| W11-07 | Pesan dua baris | Baris baru terlihat | Tampil dua baris (terkirim sebagai `%0D%0A`) | L |
+| W11-08 | `proses.php` dari address bar | GET ditolak | 405 dengan header `Allow: POST` | L |
+
+Data permintaan (dicatat otomatis dari browser): metode POST, isi W11-05
+`nama=Rani&email=rani%40example.com&pesan=Halo+kampus`.
+
+Bukti: [normal](bukti/m11-normal.png), [literal](bukti/m11-literal.png)
+
+### Kendala dan perbaikan
+- Gejala: pada percobaan pertama W11-04, hasil masih "Nama: Rani" walau `name` sudah diubah.
+- Dugaan: halaman lama masih disajikan dari cache PHP (OPcache, `revalidate_freq` 2 detik),
+  karena pengujian otomatis memuat halaman segera setelah berkas disimpan.
+- Perbaikan: menunggu 3 detik setelah menyimpan, lalu menguji ulang.
+- Uji ulang: data permintaan menjadi `nama_lengkap=Rani` dan nama tampil kosong (L).
+
+### Catatan kerja minggu 11
+- `??` memberi string kosong bila kunci tidak dikirim.
+- `is_string` menolak bentuk selain teks; `trim` merapikan spasi tepi.
+- `htmlspecialchars` menyiapkan output untuk HTML; fungsinya berbeda dari `trim`.
+- Belum ada validasi isi di server pada versi ini.
