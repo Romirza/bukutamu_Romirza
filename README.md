@@ -122,3 +122,93 @@ Bukti: [normal](bukti/m11-normal.png), [literal](bukti/m11-literal.png)
 - `is_string` menolak bentuk selain teks; `trim` merapikan spasi tepi.
 - `htmlspecialchars` menyiapkan output untuk HTML; fungsinya berbeda dari `trim`.
 - Belum ada validasi isi di server pada versi ini.
+
+## Minggu 12: Validasi, pengujian, dan demonstrasi
+
+### Aturan input (diperiksa di server setelah trim)
+
+| Kolom | Aturan | Contoh gagal |
+|---|---|---|
+| Nama | Wajib, maksimal 80 karakter | Spasi saja; 81 huruf A |
+| Email | Format valid, maksimal 120 karakter | `rani@` |
+| Pesan | Wajib, maksimal 500 karakter | Kosong; 501 huruf A |
+
+Respons: sukses 200; gagal validasi 422; bentuk data bukan teks 400; selain POST 405.
+
+### Daftar berkas
+- `index.php`: form
+- `style.css`: tampilan
+- `proses.php`: penerima, validasi, dan respons
+- `latihan.php`: latihan PHP minggu 10
+- `bukti/`: tangkapan layar
+
+### Prediksi tiga kiriman
+
+| Kiriman | Prediksi | Hasil aktual |
+|---|---|---|
+| Rani, rani@example.com, Halo kampus | Sukses | 200, tanpa daftar kesalahan |
+| Nama 3 spasi, rani@, Halo | 2 kesalahan | 422, dua pesan (nama dan email) |
+| Nama dan email valid, pesan 501 huruf A | 1 kesalahan | 422, satu pesan (panjang pesan) |
+
+### Matriks uji
+
+Kondisi uji server: `novalidate` ditambahkan dan ketiga `maxlength` dilepas
+sementara, lalu dipulihkan.
+
+| ID | Input / tindakan | Harapan | Hasil aktual | Status |
+|---|---|---|---|---|
+| W12-01 | Rani; rani@example.com; Halo kampus | Sukses, 200 | 200, tiga nilai sesuai | L |
+| W12-02 | Nama 3 spasi | Nama ditolak, 422 | 422, "Nama wajib diisi, maksimal 80 karakter." | L |
+| W12-03 | Email `rani@` | Email ditolak, 422 | 422, "Email belum valid atau terlalu panjang." | L |
+| W12-04a | Pesan kosong | Pesan ditolak, 422 | 422, "Pesan wajib diisi, maksimal 500 karakter." | L |
+| W12-04b | Pesan 3 spasi | Pesan ditolak, 422 | 422, pesan yang sama | L |
+| W12-05a | Nama 80 huruf A | Lolos | 200, sukses | L |
+| W12-05b | Nama 81 huruf A | Ditolak | 422, kesalahan nama | L |
+| W12-06a | Pesan 500 huruf A | Lolos | 200, sukses | L |
+| W12-06b | Pesan 501 huruf A | Ditolak | 422, kesalahan pesan | L |
+| W12-07a | Email 120 karakter (60 a, @, 55 b, .com) | Lolos | 200, sukses | L |
+| W12-07b | Email 121 karakter (60 a, @, 56 b, .com) | Ditolak | 422, kesalahan email | L |
+| W12-08 | Pesan `<b>Halo</b>` | Tampil literal | 200, tag tampil sebagai teks | L |
+| W12-09 | GET langsung ke `proses.php` | 405 | 405, `Allow: POST` | L |
+| Gabungan | Nama spasi, `rani@`, Halo | Dua kesalahan | 422, dua pesan | L |
+| Opsional | `name="nama[]"` | 400 | 400, "Semua isian harus berupa teks." | L |
+
+### Setelah pemulihan
+
+| ID | Pemeriksaan | Hasil aktual | Status |
+|---|---|---|---|
+| R-01 | `index.php` sama persis dengan sebelum uji | Sama; `novalidate` tidak ada | L |
+| R-02 | Atribut | maxlength 80/120/500 dan required aktif | L |
+| R-03 | Nama kosong, email salah, pesan kosong | Browser menahan ketiganya, tanpa POST | L |
+| R-04 | Kiriman normal | 200, sukses | L |
+| R-05 | Halaman respons pada 360 piksel | Tanpa gulir horizontal | L |
+
+Bukti: [sukses](bukti/m12-sukses.png), [gagal 422](bukti/m12-gagal-422.png),
+[respons 360 px](bukti/m12-respons-360px.png)
+
+## Perbaikan
+- Gejala: setelah validasi disisipkan (langkah 12.2), kiriman salah berstatus 422
+  tetapi halaman masih berjudul "Data berhasil diterima".
+- Penyebab: bagian HTML lama belum membaca daftar `$errors`.
+- Perubahan: blok `<main>` diganti dengan cabang gagal/sukses (langkah 12.3).
+- Uji ulang: nama spasi dan `rani@` menghasilkan "Periksa kembali isian" dengan
+  dua pesan dan status 422.
+
+## Keterbatasan yang ditemukan
+Pesan berisi baris baru dihitung berbeda oleh browser dan server. Browser menghitung
+satu baris baru sebagai 1 karakter, sedangkan server menerimanya sebagai 2 (`\r\n`).
+Uji: 498 huruf A, satu baris baru, 1 huruf A (500 menurut browser) ditolak server
+dengan status 422. Kode tetap mengikuti modul dan perilaku ini belum diubah.
+
+## Luaran akhir
+Tautan repository: [ISI TAUTAN]
+Tautan video: [ISI TAUTAN]
+
+## Daftar sebelum pengumpulan
+
+| Pemeriksaan | Status |
+|---|---|
+| index.php, proses.php, style.css, README tersedia | Sudah |
+| Uji normal, gagal, dan batas dicatat | Sudah (lingkungan uji); perlu diulang di XAMPP |
+| Atribut sementara telah dipulihkan | Sudah |
+| Repository serta video dapat diperiksa | Perlu dilengkapi |
