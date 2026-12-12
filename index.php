@@ -25,6 +25,11 @@
 
     <button type="submit">Kirim</button>
   </form>
+  <h2>Halaman proyek</h2>
+  <p><a href="../index.php">Daftar semua file PHP</a></p>
+  <p><a href="latihan.php">Latihan PHP</a></p>
+  <p><a href="cek-lingkungan.php">Cek lingkungan</a></p>
+  <p><a href="data-uji.php">Data uji panjang</a></p>
 </main>
 </body>
 </html>
