@@ -1,8 +1,8 @@
 # Buku Tamu Kampus
 
 ## Identitas
-Nama: [ISI NAMA ANDA]
-NIM: [ISI NIM ANDA]
+Nama: Romirza Putra Aditya
+NIM: A12.2025.07323
 Tema: Buku Tamu
 
 ## Tujuan dan batas
