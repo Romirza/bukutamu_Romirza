@@ -1,7 +1,7 @@
 # Buku Tamu Kampus
 
 ## Identitas
-Nama: mengubah nama dan nim
+Nama: Romirza Putra Aditya
 NIM: A12.2025.07323
 Tema: Buku Tamu
 
